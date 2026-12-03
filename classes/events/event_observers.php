@@ -25,6 +25,7 @@
 namespace local_geniai\events;
 
 use core\event\base;
+use local_geniai\panda\course_tutor;
 
 /**
  * Class event_observers
@@ -48,5 +49,24 @@ class event_observers {
     public static function course_viewed(base $event) {
         $data = $event->get_data();
         self::$courseid = $data["courseid"];
+        if (course_tutor::enabled() && self::$courseid > SITEID) {
+            course_tutor::queue_if_due((int)self::$courseid);
+        }
+    }
+
+    /**
+     * Queue reconciliation after a video activity is created, updated or deleted.
+     *
+     * @param base $event Moodle course module event.
+     */
+    public static function video_changed(base $event): void {
+        if (!course_tutor::enabled()) {
+            return;
+        }
+        $data = $event->get_data();
+        $module = $data["other"]["modulename"] ?? "";
+        if (in_array($module, ["pandavideo", "supervideo"], true) && $event->courseid > SITEID) {
+            course_tutor::queue((int)$event->courseid);
+        }
     }
 }

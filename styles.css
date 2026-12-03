@@ -1007,3 +1007,21 @@
 }
 
 /*# sourceMappingURL=styles.css.map */
+
+.local-geniai-panda-tutor {
+    position: fixed;
+    left: 50px;
+    bottom: 20px;
+    z-index: 1030;
+    max-width: calc(100vw - 70px);
+}
+.local-geniai-panda-chat {
+    width: 340px;
+    max-width: 100%;
+    max-height: 55vh;
+    overflow-y: auto;
+}
+.local-geniai-panda-chat [data-region="messages"] {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}

@@ -33,4 +33,16 @@ $observers = [
         "eventname" => "\\core\\event\\course_module_viewed",
         "callback" => "\\local_geniai\\events\\event_observers::course_viewed",
     ],
+    [
+        "eventname" => "\\core\\event\\course_module_created",
+        "callback" => "\\local_geniai\\events\\event_observers::video_changed",
+    ],
+    [
+        "eventname" => "\\core\\event\\course_module_updated",
+        "callback" => "\\local_geniai\\events\\event_observers::video_changed",
+    ],
+    [
+        "eventname" => "\\core\\event\\course_module_deleted",
+        "callback" => "\\local_geniai\\events\\event_observers::video_changed",
+    ],
 ];

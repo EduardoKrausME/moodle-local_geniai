@@ -100,6 +100,29 @@ class chat extends external_api {
         $context = context_course::instance($course->id);
         self::validate_context($context);
 
+        if (\local_geniai\panda\course_tutor::enabled()) {
+            $assistant = \local_geniai\panda\course_tutor::ready_id((int)$course->id);
+            $question = trim((string)$params["message"]);
+            if ($assistant === "" || \core_text::strlen($question) < 5 ||
+                    \core_text::strlen($question) > 500 || !empty($params["audio"])) {
+                return ["result" => false, "format" => "text", "content" => get_string("panda_chat_error", "local_geniai")];
+            }
+            $lock = \core\lock\lock_config::get_lock_factory("local_geniai_panda_chat")->get_lock(
+                "user_" . $USER->id, 0
+            );
+            if (!$lock) {
+                return ["result" => false, "format" => "text", "content" => get_string("panda_busy", "local_geniai")];
+            }
+            try {
+                $answer = (new \local_geniai\panda\socket_chat())->ask($assistant, $question);
+                return ["result" => true, "format" => "text", "content" => $answer];
+            } catch (\Throwable $e) {
+                return ["result" => false, "format" => "text", "content" => get_string("panda_chat_error", "local_geniai")];
+            } finally {
+                $lock->release();
+            }
+        }
+
         if (empty($USER->geniai[$course->id]) || !is_array($USER->geniai[$course->id])) {
             $USER->geniai[$course->id] = [];
         }

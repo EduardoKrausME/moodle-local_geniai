@@ -47,7 +47,11 @@ class core_hook_output {
      * @return void
      */
     public static function before_footer_html_generation(before_footer_html_generation $hook): void {
-        self::local_geniai_addchat();
+        if (\local_geniai\panda\course_tutor::enabled()) {
+            \local_geniai\panda\course_tutor::render();
+        } else {
+            self::local_geniai_addchat();
+        }
         self::local_geniai_addh5p();
     }
 

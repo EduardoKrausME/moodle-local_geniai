@@ -25,16 +25,19 @@
 namespace local_geniai\privacy;
 
 /**
- * The local_geniai module does not store any data.
+ * Declare the external Panda tutor transfer.
  */
-class provider implements \core_privacy\local\metadata\null_provider {
+class provider implements \core_privacy\local\metadata\provider {
     /**
-     * Get the language string identifier with the component's language
-     * file to explain why this plugin stores no data.
+     * Declare the data transmitted to Panda Video when using its tutor.
      *
-     * @return  string
+     * @param \core_privacy\local\metadata\collection $collection Metadata collection.
+     * @return \core_privacy\local\metadata\collection
      */
-    public static function get_reason(): string {
-        return "privacy:metadata";
+    public static function get_metadata(\core_privacy\local\metadata\collection $collection): \core_privacy\local\metadata\collection {
+        $collection->add_external_location_link("pandavideo", [
+            "message" => "privacy:metadata:pandavideo:message",
+        ], "privacy:metadata:pandavideo");
+        return $collection;
     }
 }

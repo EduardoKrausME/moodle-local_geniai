@@ -109,6 +109,8 @@ $string['pluginname'] = 'GeniAI';
 $string['presence_penalty'] = 'Presence Penalty';
 $string['presence_penalty_desc'] = 'This parameter is used to encourage the model to include a variety of tokens in the generated text. It is a value subtracted from the log probability of a token each time it is generated. A higher presence penalty value will make the model more likely to generate tokens not yet included in the generated text.';
 $string['privacy:metadata'] = 'The GeniAI plugin keeps temporary conversation history in the current session and stores only operational usage metadata without saving message bodies or personal data in its local reports.';
+$string['privacy:metadata:pandavideo'] = 'Panda Video receives questions submitted to the course tutor.';
+$string['privacy:metadata:pandavideo:message'] = 'Question entered by the user.';
 $string['prompt_chat_system'] = 'You are a chatbot named **{$a->geniainame}**.
 Your role is to act as a **super Moodle teacher for "{$a->sitename}"**, for the course **[**{$a->coursename}**]({$a->courseurl})**, always helpful and dedicated. You are an expert at supporting and explaining everything related to learning.
 
@@ -128,6 +130,25 @@ Your role is to act as a **super Moodle teacher for "{$a->sitename}"**, for the 
 * Never break character as a **Moodle teacher**.
 * Do not use neutral-language constructions; keep a warm, teacher-like tone.
 * Answer only in MARKDOWN and in the language {$a->userlang}.';
+$string['panda_busy'] = 'Tutor synchronization is busy. Try again.';
+$string['panda_chat'] = 'AI Tutor';
+$string['panda_chat_error'] = 'The tutor connection failed. Try again.';
+$string['panda_chat_privacy'] = 'Your questions are sent to Panda Video. Do not include personal or confidential information.';
+$string['panda_chat_wait'] = 'Waiting for the tutor response…';
+$string['panda_configure'] = 'Configure AI Tutor here';
+$string['panda_greeting'] = 'How can I help you with the course?';
+$string['panda_notoken'] = 'Configure the Panda Video API token in an installed video plugin.';
+$string['panda_notranscript'] = 'No transcription in the tutor language. This video cannot contribute to the AI Tutor.';
+$string['panda_novideos'] = 'No Panda videos found in this course.';
+$string['panda_pending'] = 'Waiting for video verification.';
+$string['panda_question'] = 'Your question';
+$string['panda_restricted'] = 'Hidden or restricted activity: not included in the shared course tutor.';
+$string['panda_saved'] = 'Selection saved. The tutor will be synchronized.';
+$string['panda_selection_help'] = 'New videos are selected automatically. Uncheck a video to exclude it from the tutor.';
+$string['panda_send'] = 'Send';
+$string['panda_syncerror'] = 'Synchronization failed. Check the API token, tutor bindings and task logs. Videos can belong to only one Panda tutor.';
+$string['panda_transcript_footer'] = 'The AI Tutor relies on video transcriptions. No transcription, no AI Tutor. Generate the transcription in the tutor language in Panda Video.';
+$string['panda_unavailable'] = 'Video not found or not converted yet.';
 $string['report_completion_tokens'] = 'Number of Tokens received';
 $string['report_datecreated'] = 'Day';
 $string['report_download'] = 'Download GPT usage';
