@@ -1,0 +1,50 @@
+{{!
+    This file is part of Moodle - https://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template local_geniai/settings_panda_tutor
+
+    Example context (json):
+    {
+        "available": true,
+        "supervideo": true,
+        "pandavideo": true,
+        "supervideourl": "/admin/settings.php?section=modsettingsupervideo",
+        "pandavideourl": "/admin/settings.php?section=modsettingpandavideo"
+    }
+}}
+{{#available}}
+    <div class="mt-2">
+        <p>{{#str}}mode_panda_api, local_geniai{{/str}}</p>
+        <ul>
+            {{#supervideo}}
+                <li><a href="{{supervideourl}}">{{#str}}mode_panda_settings_supervideo, local_geniai{{/str}}</a></li>
+            {{/supervideo}}
+            {{#pandavideo}}
+                <li><a href="{{pandavideourl}}">{{#str}}mode_panda_settings_pandavideo, local_geniai{{/str}}</a></li>
+            {{/pandavideo}}
+        </ul>
+        {{#supervideo}}
+            <p>{{#str}}mode_panda_supervideo_note, local_geniai{{/str}}</p>
+        {{/supervideo}}
+        <p>{{#str}}mode_panda_pending, local_geniai{{/str}}</p>
+    </div>
+{{/available}}
+{{^available}}
+    <div class="alert alert-warning mt-2 mb-0" role="note">
+        {{#str}}mode_panda_warning, local_geniai{{/str}}
+    </div>
+{{/available}}

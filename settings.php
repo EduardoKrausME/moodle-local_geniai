@@ -23,24 +23,29 @@
  */
 
 use local_geniai\controller;
+use local_geniai\tutor_mode;
 
 defined('MOODLE_INTERNAL') || die;
 
 if ($hassiteconfig) {
 
-    global $CFG, $PAGE, $ADMIN;
+    global $CFG, $PAGE, $ADMIN, $OUTPUT;
 
     $settings = new admin_settingpage("local_geniai", get_string("pluginname", "local_geniai"));
     $ADMIN->add("localplugins", $settings);
 
-    $models = [
-        "none" => get_string("mode_name_none", "local_geniai"),
-        "geniai" => get_string("mode_name_geniai", "local_geniai"),
-    ];
+    $modulesinstalled = \core_plugin_manager::instance()->get_installed_plugins("mod");
+    $models = tutor_mode::get_options($modulesinstalled);
+    $modedescription = get_string("mode_desc", "local_geniai");
+    if ($ADMIN->fulltree) {
+        $modedescription .= $OUTPUT->render_from_template(
+            "local_geniai/settings_panda_tutor", tutor_mode::get_template_data($modulesinstalled)
+        );
+    }
     $setting = new admin_setting_configselect(
         "local_geniai/mode",
         get_string("mode", "local_geniai"),
-        get_string("mode_desc", "local_geniai"),
+        $modedescription,
         "none", $models
     );
     $settings->add($setting);

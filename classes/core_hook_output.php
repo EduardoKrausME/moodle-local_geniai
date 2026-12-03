@@ -62,7 +62,9 @@ class core_hook_output {
 
         $apikey = (string) get_config("local_geniai", "apikey");
 
-        if (get_config("local_geniai", "mode") === "none") {
+        $mode = get_config("local_geniai", "mode");
+        // The Panda tutor is configured separately and must not launch the native chat.
+        if ($mode === "none" || $mode === "pandavideo") {
             return;
         } else if (!isset($apikey[5])) {
             return;

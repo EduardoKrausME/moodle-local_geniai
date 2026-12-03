@@ -91,6 +91,13 @@ $string['mode'] = 'Usage Mode';
 $string['mode_desc'] = 'Define which usage mode for the balloon you desire';
 $string['mode_name_geniai'] = 'GeniAI Tutor';
 $string['mode_name_none'] = 'No chat balloon';
+$string['mode_name_pandavideo'] = 'Panda Video Tutor';
+$string['mode_panda_api'] = 'To use the Panda Video integration, configure the Panda Video API token in one of the installed video plugins.';
+$string['mode_panda_pending'] = 'The Panda tutor and interactive video integration is being prepared. Selecting this mode does not yet activate the Panda tutor.';
+$string['mode_panda_settings_pandavideo'] = 'Panda Video settings';
+$string['mode_panda_settings_supervideo'] = 'Super Video settings';
+$string['mode_panda_supervideo_note'] = 'For Super Video, API token configuration requires a version that provides this setting.';
+$string['mode_panda_warning'] = 'Get more out of GeniAI with Panda Video: the planned integration will provide interactive videos (H5P) and an online tutor based on your video lessons. Install Super Video or Panda Video to access the integration settings.';
 $string['model'] = 'The API Model';
 $string['model_desc'] = 'The API model to be executed in OpenAI. Available values are on the <a href="https://platform.openai.com/docs/models/overview" target="_blank">OpenAI website</a><br>
 * <strong>gpt-4</strong>: Much more powerful, slightly more expensive, takes a bit longer to respond, and requires a <a href="https://help.openai.com/en/articles/7102672-how-can-i-access-gpt-4" target="_blank">prepayment of $1</a> to test.<br>
