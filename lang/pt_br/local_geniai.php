@@ -93,11 +93,9 @@ $string['mode_name_geniai'] = 'Tutor GeniAI';
 $string['mode_name_none'] = 'Sem balão de chat';
 $string['mode_name_pandavideo'] = 'Tutor do Panda Vídeos';
 $string['mode_panda_api'] = 'Para utilizar a integração com o Panda Vídeos, configure o token da API do Panda em um dos plugins de vídeo instalados.';
-$string['mode_panda_pending'] = 'A integração do tutor e dos vídeos interativos do Panda está em preparação. Selecionar este modo ainda não ativa o tutor do Panda.';
 $string['mode_panda_settings_pandavideo'] = 'Configurações do Panda Vídeos';
 $string['mode_panda_settings_supervideo'] = 'Configurações do Super Vídeo';
-$string['mode_panda_supervideo_note'] = 'No Super Vídeo, a configuração do token da API requer uma versão que disponibilize esse campo.';
-$string['mode_panda_warning'] = 'Aproveite mais recursos do GeniAI com o Panda Vídeos: a integração em desenvolvimento permitirá criar vídeos interativos (H5P) e oferecer um tutor online baseado nas suas videoaulas. Instale o Super Vídeo ou o Panda Vídeos para acessar as configurações da integração.';
+$string['mode_panda_warning'] = 'Aproveite mais recursos do GeniAI com o Panda Vídeos: crie vídeos interativos (H5P) e ofereça um tutor online baseado nas suas videoaulas. Instale o Super Vídeo ou o Panda Vídeos para acessar as configurações da integração.';
 $string['model'] = 'O modelo da API';
 $string['model_desc'] = 'O modelo da API a ser executado na OpenAI. Os valores disponíveis estão no <a href="https://platform.openai.com/docs/models/overview" target="_blank">site da OpenAI</a><br>
 * <strong>gpt-4</strong>: Muito mais poderoso, um pouco mais caro, demora um pouco mais para responder e exige um <a href="https://help.openai.com/en/articles/7102672-how-can-i-access-gpt-4" target="_blank">pré-pagamento de $1</a> para testar.<br>
