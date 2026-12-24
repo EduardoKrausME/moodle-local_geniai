@@ -51,7 +51,7 @@ if (!isset($apikey[9])) {
     die;
 }
 
-$cburl = new moodle_url("/local/geniai/h5p/create.php", $_GET);
+$cburl = new moodle_url("/local/geniai/h5p/create.php", ["contextid" => $contextid, "type" => $type]);
 $header = new page_header();
 $header->header($cburl, $context, $type);
 $PAGE->set_title($header->get_title());

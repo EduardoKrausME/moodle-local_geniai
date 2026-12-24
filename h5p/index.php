@@ -36,7 +36,11 @@ $context = context::instance_by_id($contextid, MUST_EXIST);
 
 require_capability("moodle/contentbank:access", $context);
 
-$cburl = new moodle_url("/local/geniai/h5p/index.php", $_GET);
+$params = ["contextid" => $contextid];
+if (optional_param("scorm", false, PARAM_BOOL)) {
+    $params["scorm"] = "true";
+}
+$cburl = new moodle_url("/local/geniai/h5p/index.php", $params);
 $header = new page_header();
 $header->header($cburl, $context);
 $PAGE->set_title($header->get_title());

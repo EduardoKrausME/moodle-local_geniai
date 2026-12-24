@@ -59,7 +59,8 @@ if (!isset($apikey[9])) {
     die;
 }
 
-$cburl = new moodle_url("/local/geniai/h5p/edit.php", $_GET);
+$params = $id ? ["id" => $id] : ["contextid" => $contextid, "type" => $type];
+$cburl = new moodle_url("/local/geniai/h5p/edit.php", $params);
 $header = new page_header();
 $header->header($cburl, $context, $type);
 $PAGE->set_title($h5p->title);
@@ -85,10 +86,11 @@ if (optional_param("delete", false, PARAM_INT)) {
     die;
 }
 
-if (optional_param("POST", false, PARAM_TEXT)) {
+$submitted = data_submitted();
+if ($submitted && isset($submitted->POST) && is_string($submitted->POST) && $submitted->POST) {
     require_sesskey();
 
-    $page->save();
+    $page->save($submitted);
 
     $contentbankid = optional_param("contentbankitem", false, PARAM_INT);
     if ($contentbankid) {

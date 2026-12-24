@@ -134,48 +134,62 @@ class page_create {
     }
 
     /**
-     * Function save
+     * Save the validated H5P form submission.
      *
+     * @param \stdClass $submitted POST data returned by data_submitted()
      * @throws Exception
      */
-    public function save() {
+    public function save(\stdClass $submitted): void {
         global $DB;
 
-        $config = $this->params_array("config", PARAM_RAW, false);
+        // Validate the complete submission before changing the draft or deleting any pages.
+        $config = $this->params_array($submitted, "config");
+        $pages = $this->params_array($submitted, "pages");
+        if (isset($config["baseColor"]) && !is_string($config["baseColor"])) {
+            throw new \invalid_parameter_exception("Invalid config baseColor");
+        }
+        foreach ($pages as $page) {
+            if (!is_array($page) || !isset($page["title"], $page["type"])
+                    || !is_string($page["title"]) || !is_string($page["type"]) || $page["type"] === "") {
+                throw new \invalid_parameter_exception("Invalid H5P page title or type");
+            }
+        }
+
+        $title = $this->submitted_param($submitted, "title", PARAM_TEXT);
+        $textbase = $this->submitted_param($submitted, "textbase", PARAM_TEXT, "");
+        $modulebase = $this->submitted_param($submitted, "modulebase", PARAM_TEXT, "");
+        $filebase = $this->submitted_param($submitted, "filebase", PARAM_INT, 0);
+        if (!$this->h5p->id) {
+            $contextid = $this->submitted_param($submitted, "contextid", PARAM_INT);
+            $type = $this->submitted_param($submitted, "type", PARAM_TEXT);
+            // Keep the context and type already selected and authorised by the calling page.
+            if ($contextid !== (int)$this->h5p->contextid || $type !== $this->h5p->type) {
+                throw new \invalid_parameter_exception("Invalid H5P context or type");
+            }
+        }
+
         if (isset($config["baseColor"])) {
             set_config("base_color", $config["baseColor"], "local_geniai");
         }
 
+        $this->h5p->title = $title;
+        $this->h5p->data = json_encode([
+            "textbase" => $textbase,
+            "modulebase" => $modulebase,
+            "filebase" => $filebase,
+            "config" => $config,
+        ], JSON_PRETTY_PRINT);
         if ($this->h5p->id) {
-            $this->h5p->title = required_param("title", PARAM_TEXT);
-            $this->h5p->data = json_encode([
-                "textbase" => optional_param("textbase", "", PARAM_TEXT),
-                "modulebase" => optional_param("modulebase", "", PARAM_TEXT),
-                "filebase" => optional_param("filebase", 0, PARAM_INT),
-                "config" => $config,
-            ], JSON_PRETTY_PRINT);
-            if ($textbase = optional_param("textbase", false, PARAM_TEXT)) {
+            if ($textbase) {
                 $this->h5p->textbase = $textbase;
             }
-
             $DB->update_record("local_geniai_h5p", $this->h5p);
-
         } else {
-            $this->h5p->contextid = required_param("contextid", PARAM_INT);
-            $this->h5p->title = required_param("title", PARAM_TEXT);
-            $this->h5p->type = required_param("type", PARAM_TEXT);
-            $this->h5p->data = json_encode([
-                "textbase" => optional_param("textbase", "", PARAM_TEXT),
-                "modulebase" => optional_param("modulebase", "", PARAM_TEXT),
-                "filebase" => optional_param("filebase", 0, PARAM_INT),
-                "config" => $config,
-            ], JSON_PRETTY_PRINT);
             $this->h5p->timecreated = time();
             $this->h5p->id = $DB->insert_record("local_geniai_h5p", $this->h5p);
         }
 
         $h5ppages = $DB->get_records("local_geniai_h5ppages", ["h5pid" => $this->h5p->id]);
-        $pages = $this->params_array("pages", PARAM_RAW, false);
         foreach ($pages as $page) {
             if ($h5ppage = $DB->get_record("local_geniai_h5ppages", ["h5pid" => $this->h5p->id, "type" => $page["type"]])) {
                 $h5ppage->title = $page["title"];
@@ -330,58 +344,47 @@ class page_create {
     }
 
     /**
-     * Returns a particular array value for the named variable, taken from
-     * POST or GET.  If the parameter doesn't exist then an error is
-     * thrown because we require this variable.
+     * Read an explicitly submitted scalar field using Moodle parameter cleaning.
      *
-     * This function should be used to initialise all required values
-     * in a script that are based on parameters.  Usually it will be
-     * used like this:
-     *    $ids = param_array("ids", PARAM_INT);
-     *
-     *  Note: arrays of arrays are not supported, only alphanumeric keys with _ and - are supported
-     *
-     * @param string $parname the name of the page parameter we want
-     * @param string $type    expected type of parameter
-     * @param bool $required
-     *
-     * @return array
-     * @throws Exception
+     * @param \stdClass $submitted POST data
+     * @param string $name Parameter name
+     * @param string $type Moodle parameter type
+     * @param mixed $default Optional default; null means the field is required
+     * @return mixed The cleaned field value
      */
-    private function params_array($parname, $type, $required) {
-        if ($required) {
-            if (func_num_args() != 2 || empty($parname) || empty($type)) {
-                throw new Exception("required_param_array() requires \$parname and \$type to be specified (parameter: {$parname})");
+    private function submitted_param(\stdClass $submitted, string $name, string $type, $default = null) {
+        if (!isset($submitted->$name)) {
+            if ($default === null) {
+                throw new \invalid_parameter_exception("Missing H5P parameter: {$name}");
             }
+            return $default;
         }
+        if (!is_scalar($submitted->$name)) {
+            throw new \invalid_parameter_exception("Invalid H5P parameter: {$name}");
+        }
+        return clean_param($submitted->$name, $type);
+    }
 
-        // POST has precedence.
-        if (isset($_POST[$parname])) {
-            $param = $_POST[$parname];
-        } else if (isset($_GET[$parname])) {
-            $param = $_GET[$parname];
-        } else if ($required) {
-            throw new Exception(get_string("missingparam", $parname));
-        } else {
+    /**
+     * Read an optional nested array from the POST submission, preserving H5P content.
+     *
+     * @param \stdClass $submitted POST data
+     * @param string $parname Parameter name
+     * @return array
+     */
+    private function params_array(\stdClass $submitted, string $parname): array {
+        if (!isset($submitted->$parname)) {
             return [];
         }
-        if (!is_array($param) && $required) {
-            throw new Exception(get_string("missingparam", $parname));
+        $param = $submitted->$parname;
+        if (!is_array($param)) {
+            throw new \invalid_parameter_exception("Invalid H5P parameter: {$parname}");
         }
-
-        $result = [];
-        foreach ($param as $key => $value) {
-            if (!preg_match('/^[a-z0-9_-]+$/i', $key)) {
-                debugging("Invalid key name in required_param_array() detected: {$key}, parameter: {$parname}");
-                continue;
-            }
-            if (is_array($value)) {
-                $result[$key] = clean_param_array($value, $type, true);
-            } else {
-                $result[$key] = clean_param($value, $type);
+        foreach (array_keys($param) as $key) {
+            if (!preg_match('/^[a-z0-9_-]+$/i', (string)$key)) {
+                throw new \invalid_parameter_exception("Invalid H5P parameter key: {$parname}");
             }
         }
-
-        return $result;
+        return clean_param_array($param, PARAM_RAW, true);
     }
 }

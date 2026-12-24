@@ -86,8 +86,9 @@ final class privacy_provider_test extends \advanced_testcase {
             $this->assertNull(audio_store::get_path((int)$second->id, $firstaudio['filename']));
             $this->assertNull(audio_store::get_path((int)$first->id, '../invalid'));
             $this->assertContains((int)$first->id, audio_store::get_owners());
-            $this->assertContains($firstcontext->id, provider::get_contexts_for_userid($first->id)->get_contextids());
-            $this->assertNotContains($secondcontext->id, provider::get_contexts_for_userid($first->id)->get_contextids());
+            $contexts = array_map('intval', provider::get_contexts_for_userid($first->id)->get_contextids());
+            $this->assertContains($firstcontext->id, $contexts);
+            $this->assertNotContains($secondcontext->id, $contexts);
             $users = new userlist($firstcontext, 'local_geniai');
             provider::get_users_in_context($users);
             $this->assertEquals([$first->id], $users->get_userids());
@@ -159,7 +160,9 @@ final class privacy_provider_test extends \advanced_testcase {
             'datecreated' => date('Y-m-d'),
         ]);
 
-        $this->assertContains($personal->id, provider::get_contexts_for_userid($user->id)->get_contextids());
+        $contexts = array_map('intval', provider::get_contexts_for_userid($user->id)->get_contextids());
+        $this->assertContains($personal->id, $contexts);
+        $this->assertNotContains($shared->id, $contexts);
         writer::reset();
         $approval = new approved_contextlist($user, 'local_geniai', [$personal->id, $shared->id]);
         provider::export_user_data($approval);
@@ -208,7 +211,7 @@ final class privacy_provider_test extends \advanced_testcase {
             $orphan = $DB->insert_record('local_geniai_analysis',
                 ['userid' => $first->id, 'courseid' => 0, 'resulttext' => 'orphan']);
 
-            $contexts = provider::get_contexts_for_userid($first->id)->get_contextids();
+            $contexts = array_map('intval', provider::get_contexts_for_userid($first->id)->get_contextids());
             $this->assertContains($context->id, $contexts);
             $this->assertContains($personal->id, $contexts);
             $users = new userlist($context, 'local_geniai');
