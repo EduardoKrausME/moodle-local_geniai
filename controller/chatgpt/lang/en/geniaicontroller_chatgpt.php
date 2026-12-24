@@ -25,4 +25,7 @@
 defined('MOODLE_INTERNAL') || die;
 
 $string['pluginname'] = 'ChatGPT / OpenAI';
+$string['privacy:metadata:openai'] = 'Messages and contextual instructions are sent to the OpenAI Responses API. They may contain user-supplied personal information. The controller sends the request with store disabled; remote processing and retention are governed by the service and account configuration.';
+$string['privacy:metadata:openai:input'] = 'User-provided messages, previous conversation messages, and contextual instructions such as the course content and user\'s language.';
+$string['privacy:metadata:openai:model'] = 'The AI model selected for the request.';
 $string['settings_desc'] = 'Connection and generation settings for the OpenAI controller.';

@@ -28,15 +28,24 @@ require_login();
 require_sesskey();
 
 $filename = required_param("filename", PARAM_ALPHANUMEXT);
+$ownerid = optional_param("userid", (int)$USER->id, PARAM_INT);
 $allowedfiles = $USER->local_geniai_audiofiles ?? [];
 $canmanage = has_capability("local/geniai:manage", context_system::instance());
 
-if (!$canmanage && empty($allowedfiles[$filename])) {
+if (!$canmanage && ($ownerid !== (int)$USER->id || empty($allowedfiles[$filename]))) {
     throw new required_capability_exception(context_system::instance(), "local/geniai:manage", "nopermissions", "");
 }
 
-$filepath = "{$CFG->dataroot}/temp/{$filename}.mp3";
-if (!is_readable($filepath)) {
+$filepath = \local_geniai\local\audio_store::get_path($ownerid, $filename);
+// Preserve access to pre-upgrade recordings only when the current session proves ownership.
+if ($filepath === null && $ownerid === (int)$USER->id && !empty($allowedfiles[$filename])
+        && preg_match('/\A[0-9a-f]{13}\z/', $filename)) {
+    $legacy = "{$CFG->dataroot}/temp/{$filename}.mp3";
+    if (is_file($legacy) && !is_link($legacy) && is_readable($legacy)) {
+        $filepath = $legacy;
+    }
+}
+if ($filepath === null || !is_readable($filepath)) {
     throw new moodle_exception("filenotfound");
 }
 

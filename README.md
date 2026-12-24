@@ -118,6 +118,14 @@ It is recommended that the institution:
 * Avoid sending unnecessary sensitive data;
 * Maintain human supervision over important pedagogical decisions.
 
+## Privacy and personal data
+
+The GeniAI and ChatGPT/OpenAI controller privacy providers declare the data processed by each integration. The configured controller receives conversation messages (including recent history and relevant course context); OpenAI transcription receives recordings and the requested language. The external OTTFlix H5P integration receives user identity, language, site information, authentication information, generation settings and H5P authoring data as needed by the existing workflow. Remote processing and retention depend on the respective services; Moodle's privacy request does not delete data at either external service.
+
+Conversation history is held in the current user session. New audio recordings are stored in owner-scoped directories under Moodle's configured temporary directory and remain subject to Moodle's scheduled temporary-file cleanup. They can also be exported or deleted through the Moodle Privacy API. Old recordings in the previous shared temporary directory have no durable owner information: only existing session-authorized playback is retained, and they are not automatically assigned to a user or included in individual exports/deletions. Administrators should review and remove those historical files under their retention policy; do not delete unrelated files from Moodle's shared temporary directory.
+
+The usage report has no Moodle user identifier. Historical logs may contain request/response content; they cannot be safely attributed or deleted individually. Institutions should review their retention of these records. Shared H5P course/category/site drafts are educational materials without an individual owner in the GeniAI schema and are not removed or exported as a particular user's data. H5P content and files managed by Moodle's Content bank use that subsystem's privacy mechanisms. Unmigrated legacy activity analyses are handled by GeniAI's provider until the migration to Course Audit completes.
+
 ## License
 
 This plugin follows the Moodle license: GNU GPL v3 or later

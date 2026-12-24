@@ -35,7 +35,7 @@ class api {
      * @throws dml_exception
      */
     public static function transcriptions_base64($audio, $lang) {
-        global $CFG, $USER;
+        global $USER;
 
         $audio = str_replace("data:audio/mp3;base64,", "", $audio);
         $audiodata = base64_decode($audio, true);
@@ -48,9 +48,9 @@ class api {
             ];
         }
 
-        $filename = uniqid();
-        $filepath = "{$CFG->dataroot}/temp/{$filename}.mp3";
-        file_put_contents($filepath, $audiodata);
+        $recording = \local_geniai\local\audio_store::create((int)$USER->id, $audiodata);
+        $filename = $recording["filename"];
+        $filepath = $recording["filepath"];
 
         if (!isset($USER->local_geniai_audiofiles) || !is_array($USER->local_geniai_audiofiles)) {
             $USER->local_geniai_audiofiles = [];

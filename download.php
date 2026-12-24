@@ -51,15 +51,15 @@ if ($action === 1) {
 }
 
 if ($action == 2) {
-    $audios = glob("{$CFG->dataroot}/temp/*.mp3") ?: [];
-
-    foreach ($audios as $audio) {
-        $filename = pathinfo($audio, PATHINFO_FILENAME);
-        $url = new moodle_url("/local/geniai/load-audio-temp.php", [
-            "filename" => $filename,
-            "sesskey" => sesskey(),
-        ]);
-        echo html_writer::tag("p", html_writer::link($url, s("{$filename}.mp3")));
+    foreach (\local_geniai\local\audio_store::get_owners() as $userid) {
+        foreach (array_keys(\local_geniai\local\audio_store::get_files($userid)) as $filename) {
+            $url = new moodle_url("/local/geniai/load-audio-temp.php", [
+                "filename" => $filename,
+                "userid" => $userid,
+                "sesskey" => sesskey(),
+            ]);
+            echo html_writer::tag("p", html_writer::link($url, s("{$filename}.mp3")));
+        }
     }
     die;
 }
